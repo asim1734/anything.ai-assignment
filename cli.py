@@ -1,0 +1,41 @@
+import typer
+from rich.console import Console
+from bot.orders import place_market_order, place_limit_order
+from bot.validators import validate_side, validate_positive_float
+
+app = typer.Typer(help="Binance Futures Testnet Trading Bot")
+console = Console()
+
+@app.command()
+def market(symbol: str, side: str, quantity: float):
+    """Place a MARKET order."""
+    try:
+        side = validate_side(side)
+        quantity = validate_positive_float(quantity, "quantity")
+        
+        console.print(f"[yellow]Placing MARKET {side} order for {quantity} {symbol}...[/yellow]")
+        response = place_market_order(symbol, side, quantity)
+        
+        console.print("[green]Order Successful![/green]")
+        console.print(response)
+    except Exception as e:
+        console.print(f"[red]Error:[/red] {e}")
+
+@app.command()
+def limit(symbol: str, side: str, quantity: float, price: float):
+    """Place a LIMIT order."""
+    try:
+        side = validate_side(side)
+        quantity = validate_positive_float(quantity, "quantity")
+        price = validate_positive_float(price, "price")
+        
+        console.print(f"[yellow]Placing LIMIT {side} order for {quantity} {symbol} at {price}...[/yellow]")
+        response = place_limit_order(symbol, side, quantity, price)
+        
+        console.print("[green]Order Successful![/green]")
+        console.print(response)
+    except Exception as e:
+        console.print(f"[red]Error:[/red] {e}")
+
+if __name__ == "__main__":
+    app()

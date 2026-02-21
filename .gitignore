@@ -1,0 +1,21 @@
+# Environments
+venv/
+.venv/
+env/
+
+# Secrets (CRITICAL)
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Logs
+*.log
+logs/
+
+# OS / IDEs
+.DS_Store
+.vscode/
+.idea/

@@ -54,3 +54,30 @@ def place_limit_order(symbol: str, side: str, quantity: float, price: float) -> 
     except Exception as e:
         logger.error(f"Unexpected error [Limit]: {e}")
         raise
+
+def place_stop_limit_order(symbol: str, side: str, quantity: float, price: float, stop_price: float) -> dict:
+    """Places a STOP-LIMIT order on Binance Futures Testnet."""
+    client = get_binance_client()
+    try:
+        safe_qty = format_quantity(symbol, quantity)
+        safe_price = format_price(symbol, price)
+        safe_stop = format_price(symbol, stop_price)
+        
+        logger.info(f"Preparing STOP-LIMIT {side.upper()} order for {safe_qty} {symbol.upper()} at {safe_price} (Trigger: {safe_stop})")
+
+        response = client.futures_create_order(
+            symbol=symbol.upper(),
+            side=side.upper(),
+            type='STOP',
+            timeInForce='GTC',
+            quantity=safe_qty,
+            price=safe_price,
+            stopPrice=safe_stop
+        )
+        
+        logger.info(f"STOP-LIMIT order successful. Order ID: {response.get('orderId')} | Status: {response.get('status')}")
+        return response
+
+    except Exception as e:
+        logger.error(f"Error [Stop-Limit]: {e}")
+        raise
